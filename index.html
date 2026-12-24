@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Will Treino - Ciclo ABCD (3x1)</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tone.js para alerta sonoro suave do cronômetro -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            neon: {
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #10b981;
+    }
+    @keyframes pulse-border {
+      0%, 100% { border-color: rgba(16, 185, 129, 0.9); box-shadow: 0 0 20px rgba(16, 185, 129, 0.4); }
+      50% { border-color: rgba(52, 211, 153, 1); box-shadow: 0 0 35px rgba(52, 211, 153, 0.8); }
+    }
+    .timer-alert {
+      animation: pulse-border 0.8s ease-in-out infinite;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100 font-sans antialiased min-h-screen pb-36 selection:bg-emerald-500 selection:text-zinc-950">
+
+  <!-- Cabeçalho Principal -->
+  <header class="sticky top-0 z-30 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800/80">
+    <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+          <!-- Ícone de Haltere (SVG) -->
+          <svg class="w-5 h-5 text-zinc-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6.5 6.5l11 11"></path>
+            <path d="M21 21l-1-1"></path>
+            <path d="M3 3l1 1"></path>
+            <path d="M18 22l4-4"></path>
+            <path d="M2 6l4-4"></path>
+            <path d="M3 10l7-7"></path>
+            <path d="M14 21l7-7"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-none">
+            Will <span class="text-emerald-400">Treino</span> <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 align-middle">ABCD</span>
+          </h1>
+          <p class="text-[11px] text-zinc-400 mt-0.5">Ciclo 3 dias treino • 1 descanso</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-open-modal" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-zinc-950 font-semibold text-xs sm:text-sm transition-all shadow-lg shadow-emerald-500/20 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span class="hidden sm:inline">Novo Exercício</span>
+          <span class="sm:hidden">Novo</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navegação por Abas: A, B, C, D e Ciclo -->
+    <nav class="max-w-4xl mx-auto px-4 pb-3 overflow-x-auto no-scrollbar">
+      <div id="day-tabs" class="grid grid-cols-5 gap-1.5 sm:gap-2 min-w-[330px]">
+        <!-- Abas renderizadas via JavaScript -->
+      </div>
+    </nav>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="max-w-4xl mx-auto px-4 pt-5 space-y-5">
+
+    <!-- Banner Compacto do Ciclo Atual (Sempre Visível) -->
+    <section class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-3.5 sm:p-4 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="cycle-badge-icon" class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center font-extrabold text-emerald-400 shrink-0">
+          A
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-[10px] uppercase tracking-wider font-bold text-zinc-400">Hoje no Ciclo 3x1</span>
+            <span id="cycle-seq-tag" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-emerald-400 border border-zinc-700">Seq. 1: ABC</span>
+          </div>
+          <p id="cycle-today-text" class="text-sm sm:text-base font-bold text-white truncate">Treino A — Peito e Tríceps</p>
+          <p id="cycle-next-text" class="text-[11px] text-zinc-400">Próximo: Treino B • Depois: Treino C • Descanso</p>
+        </div>
+      </div>
+
+      <button id="btn-advance-cycle" class="self-stretch sm:self-center inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 text-emerald-400 border border-emerald-500/40 text-xs font-bold transition-all cursor-pointer shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+        <span id="btn-advance-label">Concluir Dia / Avançar</span>
+      </button>
+    </section>
+
+    <!-- Visão de Treino (A, B, C ou D) -->
+    <div id="workout-view" class="space-y-5">
+      <!-- Resumo do Treino e Barra de Progresso -->
+      <section class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <span id="day-badge" class="inline-block text-[11px] font-bold uppercase tracking-wider text-emerald-400 mb-1">Treino A</span>
+            <h2 id="day-title" class="text-xl sm:text-2xl font-bold text-white leading-tight">Peito e Tríceps</h2>
+            <div class="flex items-center gap-3 mt-1.5 text-xs sm:text-sm text-zinc-400">
+              <span class="inline-flex items-center gap-1">
+                <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 3"></path>
+                </svg>
+                <span id="day-time">55 - 65 min</span>
+              </span>
+              <span class="text-zinc-700">•</span>
+              <span id="day-count-label">0 exercícios</span>
+            </div>
+          </div>
+
+          <button id="btn-reset-day" class="self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-zinc-300 text-xs font-medium border border-zinc-700/80 transition-all cursor-pointer" title="Desmarcar todos os exercícios deste treino">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Resetar Treino</span>
+          </button>
+        </div>
+
+        <!-- Barra de Progresso -->
+        <div>
+          <div class="flex items-center justify-between text-xs font-medium mb-1.5">
+            <span id="progress-text" class="text-zinc-300">0/6 exercícios concluídos</span>
+            <span id="progress-percent" class="text-emerald-400 font-bold">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-zinc-800 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-600 to-emerald-400 rounded-full transition-all duration-300 ease-out" style="width: 0%;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Lista de Exercícios -->
+      <section>
+        <div id="exercise-list" class="space-y-3">
+          <!-- Cards dos exercícios renderizados via JavaScript -->
+        </div>
+      </section>
+    </div>
+
+    <!-- Visão da Aba "Ciclo / Rotação" -->
+    <section id="cycle-view" class="hidden space-y-4">
+      <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-emerald-400 mb-1">Planejamento Contínuo</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-white leading-tight">Rotação ABCD (3x1)</h2>
+            <p class="text-xs sm:text-sm text-zinc-400 mt-1">3 dias seguidos de treino e 1 dia de descanso. O ciclo gira automaticamente para você nunca perder a sequência.</p>
+          </div>
+          <button id="btn-reset-cycle" class="self-start sm:self-center px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-medium border border-zinc-700 transition-all cursor-pointer">
+            Reiniciar Ciclo no A
+          </button>
+        </div>
+
+        <!-- Linha do tempo das 16 posições (4 sequências completas) -->
+        <div id="cycle-grid" class="space-y-3">
+          <!-- Renderizado via JavaScript -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Cronômetro Flutuante de Descanso -->
+  <div id="timer-widget" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-md bg-zinc-900/95 backdrop-blur-lg border border-zinc-700 rounded-2xl p-3 shadow-2xl shadow-black/60 transition-all duration-300">
+    <div class="flex items-center justify-between gap-2">
+      <!-- Display do Tempo -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-zinc-800 border border-zinc-700 flex items-center justify-center text-emerald-400 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+          </svg>
+        </div>
+        <div>
+          <p id="timer-label" class="text-[10px] uppercase tracking-wider font-semibold text-zinc-400 leading-none">Descanso</p>
+          <p id="timer-display" class="text-2xl font-extrabold font-mono text-white tracking-tight leading-none mt-1">01:00</p>
+        </div>
+      </div>
+
+      <!-- Controles Play/Pause e Reset -->
+      <div class="flex items-center gap-1.5">
+        <button id="timer-toggle" class="w-10 h-10 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-zinc-950 flex items-center justify-center transition-all shadow-md shadow-emerald-500/20 cursor-pointer" title="Iniciar / Pausar">
+          <svg id="timer-icon-play" class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+          <svg id="timer-icon-pause" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+          </svg>
+        </button>
+        <button id="timer-reset" class="w-10 h-10 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-zinc-300 border border-zinc-700 flex items-center justify-center transition-all cursor-pointer" title="Zerar / Resetar">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Opções Rápidas de Tempo -->
+    <div class="grid grid-cols-4 gap-1.5 mt-2.5 pt-2.5 border-t border-zinc-800/80">
+      <button data-seconds="30" class="timer-preset py-1.5 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-xs font-semibold text-zinc-300 border border-zinc-700/60 transition-all cursor-pointer">30s</button>
+      <button data-seconds="60" class="timer-preset py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-xs font-semibold text-emerald-400 border border-emerald-500/40 transition-all cursor-pointer">60s</button>
+      <button data-seconds="90" class="timer-preset py-1.5 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-xs font-semibold text-zinc-300 border border-zinc-700/60 transition-all cursor-pointer">90s</button>
+      <button data-seconds="120" class="timer-preset py-1.5 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-xs font-semibold text-zinc-300 border border-zinc-700/60 transition-all cursor-pointer">120s</button>
+    </div>
+  </div>
+
+  <!-- Modal: Adicionar Novo Exercício -->
+  <div id="modal-add" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-white">Adicionar Exercício</h3>
+        <button id="btn-close-modal" class="w-8 h-8 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="form-add-exercise" class="space-y-3.5">
+        <div>
+          <label for="input-workout-target" class="block text-xs font-semibold text-zinc-300 mb-1">Adicionar no Treino</label>
+          <select id="input-workout-target" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-emerald-500 focus:outline-none text-sm text-white">
+            <option value="A">Treino A — Peito e Tríceps</option>
+            <option value="B">Treino B — Costas e Bíceps</option>
+            <option value="C">Treino C — Pernas Completo</option>
+            <option value="D">Treino D — Ombros, Trapézio e Core</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="input-name" class="block text-xs font-semibold text-zinc-300 mb-1">Nome do Exercício *</label>
+          <input id="input-name" type="text" required placeholder="Ex.: Supino Inclinado com Halteres" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-emerald-500 focus:outline-none text-sm text-white placeholder-zinc-500 transition-colors" />
+        </div>
+
+        <div>
+          <label for="input-muscle" class="block text-xs font-semibold text-zinc-300 mb-1">Grupo Muscular</label>
+          <input id="input-muscle" type="text" placeholder="Ex.: Peito Superior" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-emerald-500 focus:outline-none text-sm text-white placeholder-zinc-500 transition-colors" />
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label for="input-sets" class="block text-xs font-semibold text-zinc-300 mb-1">Séries *</label>
+            <input id="input-sets" type="number" min="1" max="20" value="4" required class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-emerald-500 focus:outline-none text-sm text-white text-center" />
+          </div>
+          <div>
+            <label for="input-reps" class="block text-xs font-semibold text-zinc-300 mb-1">Repetições *</label>
+            <input id="input-reps" type="text" value="10-12" required placeholder="10-12" class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-emerald-500 focus:outline-none text-sm text-white text-center" />
+          </div>
+          <div>
+            <label for="input-rest" class="block text-xs font-semibold text-zinc-300 mb-1">Descanso (s) *</label>
+            <input id="input-rest" type="number" min="10" max="600" value="60" required class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-emerald-500 focus:outline-none text-sm text-white text-center" />
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 pt-2">
+          <button type="button" id="btn-cancel-modal" class="flex-1 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-semibold text-sm transition-colors cursor-pointer">Cancelar</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm transition-colors shadow-lg shadow-emerald-500/20 cursor-pointer">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Visualização Ampliada do Ícone do Exercício -->
+  <div id="modal-preview" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-sm p-5 shadow-2xl text-center">
+      <div class="flex items-center justify-between mb-3">
+        <span id="preview-muscle" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Músculo</span>
+        <button id="btn-close-preview" class="w-8 h-8 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="preview-icon-box" class="w-48 h-48 mx-auto rounded-2xl bg-zinc-950 border border-zinc-800 flex items-center justify-center p-4 mb-3">
+        <!-- SVG ampliado renderizado via JavaScript -->
+      </div>
+      <h3 id="preview-title" class="text-base font-bold text-white leading-snug">Nome do Exercício</h3>
+      <p id="preview-meta" class="text-xs text-zinc-400 mt-1">4x8-10 • Descanso 90s</p>
+    </div>
+  </div>
+
+  <!-- Toast de Notificação -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300 bg-zinc-900 border border-emerald-500/50 text-emerald-300 px-4 py-2 rounded-xl text-xs sm:text-sm font-medium shadow-xl whitespace-nowrap">
+    Notificação
+  </div>
+
+  <script>
+    // Chaves do localStorage (v3 para remover automaticamente o Treino B duplicado)
+    const STORAGE_KEY_WORKOUTS = 'will_treino_abcd_workouts_v3';
+    const STORAGE_KEY_CYCLE = 'will_treino_abcd_cycle_idx_v1';
+
+    // Rotação contínua 3x1 (16 posições = 4 sequências completas antes de repetir)
+    // Seq 1: A B C Descanso
+    // Seq 2: D A B Descanso
+    // Seq 3: C D A Descanso
+    // Seq 4: B C D Descanso
+    const CYCLE_SEQUENCE = [
+      'A', 'B', 'C', 'REST',
+      'D', 'A', 'B', 'REST',
+      'C', 'D', 'A', 'REST',
+      'B', 'C', 'D', 'REST'
+    ];
+
+    const SEQUENCE_LABELS = [
+      { title: 'Sequência 1', code: 'ABC → Descanso', start: 0 },
+      { title: 'Sequência 2', code: 'DAB → Descanso', start: 4 },
+      { title: 'Sequência 3', code: 'CDA → Descanso', start: 8 },
+      { title: 'Sequência 4', code: 'BCD → Descanso', start: 12 }
+    ];
+
+    // Plano de treino padrão ABCD
+    const DEFAULT_WORKOUTS = [
+      {
+        id: 'A',
+        shortName: 'A',
+        fullName: 'Treino A',
+        title: 'Peito e Tríceps',
+        estimatedTime: '55 - 65 min',
+        exercises: [
+          { id: 'A-1', name: 'Supino Reto com Barra', muscle: 'Peito Médio', sets: '4', reps: '8-10', rest: 90, weight: '40', completed: false },
+          { id: 'A-2', name: 'Supino Inclinado com Halteres', muscle: 'Peito Superior', sets: '4', reps: '10-12', rest: 75, weight: '16', completed: false },
+          { id: 'A-3', name: 'Supino Declinado', muscle: 'Peito Inferior', sets: '3', reps: '10-12', rest: 75, weight: '36', completed: false },
+          { id: 'A-4', name: 'Peck Deck (Voador)', muscle: 'Peito (Adução)', sets: '3', reps: '12-15', rest: 60, weight: '45', completed: false },
+          { id: 'A-5', name: 'Tríceps Pulley com Corda', muscle: 'Tríceps (Lateral/Medial)', sets: '4', reps: '10-12', rest: 60, weight: '20', completed: false },
+          { id: 'A-6', name: 'Tríceps Testa com Barra W', muscle: 'Tríceps (Cabeça Longa)', sets: '3', reps: '10-12', rest: 60, weight: '18', completed: false }
+        ]
+      },
+      {
+        id: 'B',
+        shortName: 'B',
+        fullName: 'Treino B',
+        title: 'Costas e Bíceps',
+        estimatedTime: '55 - 65 min',
+        exercises: [
+          { id: 'B-1', name: 'Puxada Alta Aberta (Pulley)', muscle: 'Dorsal (Largura)', sets: '4', reps: '10-12', rest: 90, weight: '45', completed: false },
+          { id: 'B-2', name: 'Remada Curvada com Barra', muscle: 'Costas Geral / Espessura', sets: '4', reps: '8-10', rest: 90, weight: '40', completed: false },
+          { id: 'B-3', name: 'Remada Baixa no Triângulo', muscle: 'Meio das Costas', sets: '3', reps: '10-12', rest: 75, weight: '40', completed: false },
+          { id: 'B-4', name: 'Pulldown com Corda', muscle: 'Dorsal (Isolado)', sets: '3', reps: '12-15', rest: 60, weight: '20', completed: false },
+          { id: 'B-5', name: 'Rosca Direta com Barra W', muscle: 'Bíceps (Cabeça Curta)', sets: '4', reps: '10-12', rest: 60, weight: '20', completed: false },
+          { id: 'B-6', name: 'Rosca Alternada com Halteres', muscle: 'Bíceps (Cabeça Longa / Supinação)', sets: '3', reps: '10-12', rest: 60, weight: '12', completed: false }
+        ]
+      },
+      {
+        id: 'C',
+        shortName: 'C',
+        fullName: 'Treino C',
+        title: 'Pernas Completo',
+        estimatedTime: '60 - 75 min',
+        exercises: [
+          { id: 'C-1', name: 'Agachamento Livre ou Smith', muscle: 'Quadríceps / Glúteo', sets: '4', reps: '8-10', rest: 120, weight: '60', completed: false },
+          { id: 'C-2', name: 'Leg Press 45°', muscle: 'Quadríceps', sets: '4', reps: '10-12', rest: 90, weight: '120', completed: false },
+          { id: 'C-3', name: 'Cadeira Extensora', muscle: 'Quadríceps', sets: '3', reps: '12-15', rest: 60, weight: '50', completed: false },
+          { id: 'C-4', name: 'Mesa Flexora', muscle: 'Posterior de Coxa', sets: '4', reps: '10-12', rest: 75, weight: '40', completed: false },
+          { id: 'C-5', name: 'Stiff com Barra ou Halteres', muscle: 'Posterior / Glúteo', sets: '3', reps: '10-12', rest: 90, weight: '40', completed: false },
+          { id: 'C-6', name: 'Panturrilha em Pé na Máquina', muscle: 'Panturrilhas', sets: '4', reps: '15-20', rest: 45, weight: '50', completed: false }
+        ]
+      },
+      {
+        id: 'D',
+        shortName: 'D',
+        fullName: 'Treino D',
+        title: 'Ombros, Trapézio e Core',
+        estimatedTime: '50 - 60 min',
+        exercises: [
+          { id: 'D-1', name: 'Desenvolvimento com Halteres', muscle: 'Ombro Anterior', sets: '4', reps: '10-12', rest: 90, weight: '14', completed: false },
+          { id: 'D-2', name: 'Elevação Lateral com Halteres', muscle: 'Ombro Lateral', sets: '4', reps: '12-15', rest: 60, weight: '8', completed: false },
+          { id: 'D-3', name: 'Elevação Frontal na Polia', muscle: 'Ombro Anterior', sets: '3', reps: '12-15', rest: 60, weight: '10', completed: false },
+          { id: 'D-4', name: 'Crucifixo Inverso (Voador)', muscle: 'Ombro Posterior', sets: '4', reps: '12-15', rest: 60, weight: '30', completed: false },
+          { id: 'D-5', name: 'Encolhimento com Halteres', muscle: 'Trapézio', sets: '4', reps: '12-15', rest: 60, weight: '22', completed: false },
+          { id: 'D-6', name: 'Abdominal Supra na Polia', muscle: 'Abdômen', sets: '4', reps: '15-20', rest: 45, weight: '25', completed: false },
+          { id: 'D-7', name: 'Prancha Isométrica', muscle: 'Core', sets: '3', reps: '45-60s', rest: 45, weight: '0', completed: false }
+        ]
+      }
+    ];
+
+    // Estado da aplicação
+    let workouts = [];
+    let currentTab = 'A'; // 'A', 'B', 'C', 'D' ou 'CYCLE'
+    let cycleIndex = 0; // 0 a 15 dentro de CYCLE_SEQUENCE
+
+    // Estado do cronômetro
+    let timerSeconds = 60;
+    let timerInitialSeconds = 60;
+    let timerInterval = null;
+    let isTimerRunning = false;
+
+    function loadData() {
+      try {
+        const savedWorkouts = localStorage.getItem(STORAGE_KEY_WORKOUTS);
+        workouts = savedWorkouts ? JSON.parse(savedWorkouts) : JSON.parse(JSON.stringify(DEFAULT_WORKOUTS));
+
+        const savedCycle = localStorage.getItem(STORAGE_KEY_CYCLE);
+        if (savedCycle !== null) {
+          const parsed = parseInt(savedCycle, 10);
+          cycleIndex = isNaN(parsed) ? 0 : (parsed % CYCLE_SEQUENCE.length + CYCLE_SEQUENCE.length) % CYCLE_SEQUENCE.length;
+        }
+      } catch (e) {
+        console.error('Erro ao carregar localStorage:', e);
+        workouts = JSON.parse(JSON.stringify(DEFAULT_WORKOUTS));
+        cycleIndex = 0;
+      }
+
+      // Abre automaticamente no treino de hoje do ciclo (se for descanso, abre na aba Ciclo)
+      const todayCode = CYCLE_SEQUENCE[cycleIndex];
+      currentTab = todayCode === 'REST' ? 'CYCLE' : todayCode;
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY_WORKOUTS, JSON.stringify(workouts));
+        localStorage.setItem(STORAGE_KEY_CYCLE, String(cycleIndex));
+      } catch (e) {
+        console.error('Erro ao salvar localStorage:', e);
+      }
+    }
+
+    let toastTimeout = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2600);
+    }
+
+    function getWorkoutById(id) {
+      return workouts.find(w => w.id === id) || workouts[0];
+    }
+
+    // Gera ícones anatômicos estilizados em SVG (estilo Strength Level com destaque do músculo)
+    function getExerciseIconSVG(ex) {
+      const name = (ex.name || '').toLowerCase();
+      const muscle = (ex.muscle || '').toLowerCase();
+      const text = `${name} ${muscle}`;
+
+      // Cor de destaque anatômico (azul/emerald vibrante)
+      const hl = '#38bdf8';
+      const body = '#d4d4d8';
+      const equip = '#71717a';
+
+      // Supino / Peito
+      if (text.includes('supino') || text.includes('crucifixo') || text.includes('peck') || text.includes('peito') || text.includes('voador')) {
+        return `
+          <svg viewBox="0 0 80 80" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Banco -->
+            <rect x="14" y="48" width="52" height="5" rx="2" fill="${equip}"/>
+            <path d="M22 53L19 66M58 53L61 66" stroke="${equip}" stroke-width="3" stroke-linecap="round"/>
+            <!-- Corpo deitado -->
+            <circle cx="24" cy="40" r="5" fill="${body}"/>
+            <path d="M29 42H54L64 56" stroke="${body}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Músculo do Peito em destaque -->
+            <ellipse cx="37" cy="41" rx="7" ry="4.5" fill="${hl}"/>
+            <!-- Barra e anilhas -->
+            <path d="M35 38V19" stroke="${body}" stroke-width="4" stroke-linecap="round"/>
+            <line x1="15" y1="19" x2="55" y2="19" stroke="#a1a1aa" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="13" y="12" width="4" height="14" rx="1.5" fill="#18181b" stroke="#a1a1aa" stroke-width="1"/>
+            <rect x="53" y="12" width="4" height="14" rx="1.5" fill="#18181b" stroke="#a1a1aa" stroke-width="1"/>
+          </svg>
+        `;
+      }
+
+      // Tríceps
+      if (text.includes('tríceps') || text.includes('triceps') || text.includes('testa') || text.includes('pulley')) {
+        if (text.includes('puxada')) {
+          // cai para costas abaixo
+        } else {
+          return `
+            <svg viewBox="0 0 80 80" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Cabo da polia -->
+              <line x1="56" y1="8" x2="56" y2="34" stroke="${equip}" stroke-width="2" stroke-dasharray="3 2"/>
+              <path d="M49 34H63" stroke="#a1a1aa" stroke-width="3.5" stroke-linecap="round"/>
+              <!-- Corpo -->
+              <circle cx="32" cy="18" r="6" fill="${body}"/>
+              <path d="M32 25V48M32 48L26 68M32 48L39 68" stroke="${body}" stroke-width="6" stroke-linecap="round"/>
+              <!-- Braço e destaque Tríceps -->
+              <path d="M34 28L41 40L54 35" stroke="${body}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M35 28L40 37" stroke="${hl}" stroke-width="5.5" stroke-linecap="round"/>
+            </svg>
+          `;
+        }
+      }
+
+      // Costas / Puxada / Remada / Pulldown
+      if (text.includes('puxada') || text.includes('remada') || text.includes('pulldown') || text.includes('costas') || text.includes('dorsal')) {
+        return `
+          <svg viewBox="0 0 80 80" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Barra superior -->
+            <line x1="40" y1="8" x2="40" y2="18" stroke="${equip}" stroke-width="2"/>
+            <path d="M18 18H62" stroke="#a1a1aa" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- Corpo visto de costas -->
+            <circle cx="40" cy="27" r="5.5" fill="${body}"/>
+            <path d="M24 20L29 36L40 38L51 36L56 20" stroke="${body}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M30 35H50L45 56H35L30 35Z" fill="${body}"/>
+            <!-- Dorsal em destaque -->
+            <path d="M30 35L40 42L36 53L30 35Z" fill="${hl}"/>
+            <path d="M50 35L40 42L44 53L50 35Z" fill="${hl}"/>
+            <path d="M36 56V69M44 56V69" stroke="${body}" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+        `;
+      }
+
+      // Bíceps / Rosca
+      if (text.includes('rosca') || text.includes('bíceps') || text.includes('biceps') || text.includes('martelo')) {
+        return `
+          <svg viewBox="0 0 80 80" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Corpo -->
+            <circle cx="34" cy="18" r="6" fill="${body}"/>
+            <path d="M34 25V49M34 49L28 69M34 49L41 69" stroke="${body}" stroke-width="6" stroke-linecap="round"/>
+            <!-- Braço flexionado -->
+            <path d="M36 28L42 42L53 31" stroke="${body}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Bíceps em destaque -->
+            <ellipse cx="42" cy="36" rx="4.5" ry="6" transform="rotate(-15 42 36)" fill="${hl}"/>
+            <!-- Haltere -->
+            <circle cx="55" cy="29" r="5" fill="#18181b" stroke="#a1a1aa" stroke-width="2"/>
+          </svg>
+        `;
+      }
+
+      // Agachamento / Leg Press / Extensora / Flexora / Stiff / Pernas
+      if (text.includes('agachamento') || text.includes('leg') || text.includes('extensora') || text.includes('flexora') || text.includes('stiff') || text.includes('coxa') || text.includes('quadríceps') || text.includes('posterior') || text.includes('glúteo')) {
+        return `
+          <svg viewBox="0 0 80 80" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Barra nas costas -->
+            <line x1="16" y1="22" x2="64" y2="22" stroke="#a1a1aa" stroke-width="3" stroke-linecap="round"/>
+            <rect x="13" y="15" width="4" height="14" rx="1.5" fill="#18181b" stroke="#a1a1aa" stroke-width="1"/>
+            <rect x="63" y="15" width="4" height="14" rx="1.5" fill="#18181b" stroke="#a1a1aa" stroke-width="1"/>
+            <!-- Corpo agachando -->
+            <circle cx="40" cy="14" r="5.5" fill="${body}"/>
+            <path d="M40 21V42L27 52L29 68M40 42L53 52L51 68" stroke="${body}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Quadríceps em destaque -->
+            <path d="M38 43L29 50" stroke="${hl}" stroke-width="6.5" stroke-linecap="round"/>
+            <path d="M42 43L51 50" stroke="${hl}" stroke-width="6.5" stroke-linecap="round"/>
+          </svg>
+        `;
+      }
+
+      // Panturrilha
+      if (text.includes('panturrilha')) {
+        return `
+          <svg viewBox="0 0 80 80" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Step -->
+            <rect x="20" y="62" width="40" height="8" rx="2" fill="${equip}"/>
+            <!-- Pernas -->
+            <path d="M34 14V40L32 58L38 61M46 14V40L48 58L42 61" stroke="${body}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Panturrilhas em destaque -->
+            <ellipse cx="32" cy="48" rx="4.5" ry="7" fill="${hl}"/>
+            <ellipse cx="48" cy="48" rx="4.5" ry="7" fill="${hl}"/>
+          </svg>
+        `;
+      }
+
+      // Ombros / Desenvolvimento / Elevação / Trapézio
+      if (text.includes('ombro') || text.includes('desenvolvimento') || text.includes('elevação') || text.includes('encolhimento') || text.includes('trapézio')) {
+        return `
+          <svg viewBox="0 0 80 80" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Cabeça e tronco -->
+            <circle cx="40" cy="22" r="6" fill="${body}"/>
+            <path d="M30 32H50L46 60H34L30 32Z" fill="${body}"/>
+            <!-- Braços elevados -->
+            <path d="M29 33L16 26V15M51 33L64 26V15" stroke="${body}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Ombros em destaque -->
+            <circle cx="28" cy="33" r="6" fill="${hl}"/>
+            <circle cx="52" cy="33" r="6" fill="${hl}"/>
+            <!-- Halteres -->
+            <rect x="11" y="12" width="10" height="5" rx="1.5" fill="#18181b" stroke="#a1a1aa" stroke-width="1.5"/>
+            <rect x="59" y="12" width="10" height="5" rx="1.5" fill="#18181b" stroke="#a1a1aa" stroke-width="1.5"/>
+          </svg>
+        `;
+      }
+
+      // Abdômen / Core / Prancha
+      if (text.includes('abdom') || text.includes('core') || text.includes('prancha')) {
+        return `
+          <svg viewBox="0 0 80 80" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Colchonete -->
+            <rect x="10" y="54" width="60" height="4" rx="2" fill="${equip}"/>
+            <!-- Corpo em prancha -->
+            <circle cx="22" cy="36" r="5" fill="${body}"/>
+            <path d="M26 40L58 46L66 53" stroke="${body}" stroke-width="6" stroke-linecap="round"/>
+            <path d="M26 41L24 53" stroke="${body}" stroke-width="4.5" stroke-linecap="round"/>
+            <!-- Core/Abdômen em destaque -->
+            <rect x="34" y="38" width="15" height="7" rx="3" transform="rotate(10 34 38)" fill="${hl}"/>
+          </svg>
+        `;
+      }
+
+      // Fallback genérico (haltere)
+      return `
+        <svg viewBox="0 0 80 80" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="18" y1="40" x2="62" y2="40" stroke="${body}" stroke-width="5" stroke-linecap="round"/>
+          <rect x="14" y="24" width="9" height="32" rx="3" fill="${hl}"/>
+          <rect x="57" y="24" width="9" height="32" rx="3" fill="${hl}"/>
+        </svg>
+      `;
+    }
+
+    function getStepShortLabel(code) {
+      return code === 'REST' ? 'Descanso' : `Treino ${code}`;
+    }
+
+    // Renderizar banner do ciclo atual no topo
+    function renderCycleBanner() {
+      const todayCode = CYCLE_SEQUENCE[cycleIndex];
+      const next1 = CYCLE_SEQUENCE[(cycleIndex + 1) % CYCLE_SEQUENCE.length];
+      const next2 = CYCLE_SEQUENCE[(cycleIndex + 2) % CYCLE_SEQUENCE.length];
+      const next3 = CYCLE_SEQUENCE[(cycleIndex + 3) % CYCLE_SEQUENCE.length];
+
+      const seqIndex = Math.floor(cycleIndex / 4);
+      const seqInfo = SEQUENCE_LABELS[seqIndex];
+
+      const badgeIcon = document.getElementById('cycle-badge-icon');
+      const seqTag = document.getElementById('cycle-seq-tag');
+      const todayText = document.getElementById('cycle-today-text');
+      const nextText = document.getElementById('cycle-next-text');
+      const advanceLabel = document.getElementById('btn-advance-label');
+
+      seqTag.textContent = `${seqInfo.title}: ${seqInfo.code.replace(' → Descanso', '')}`;
+
+      if (todayCode === 'REST') {
+        badgeIcon.textContent = 'Zzz';
+        badgeIcon.className = 'w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center font-extrabold text-xs text-amber-400 shrink-0';
+        todayText.textContent = 'Dia de Descanso e Recuperação';
+        advanceLabel.textContent = 'Finalizar Descanso';
+      } else {
+        const w = getWorkoutById(todayCode);
+        badgeIcon.textContent = todayCode;
+        badgeIcon.className = 'w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center font-extrabold text-base text-emerald-400 shrink-0';
+        todayText.textContent = `${w.fullName} — ${w.title}`;
+        advanceLabel.textContent = 'Concluir Dia / Avançar';
+      }
+
+      nextText.textContent = `Próximo: ${getStepShortLabel(next1)} • Depois: ${getStepShortLabel(next2)} • ${getStepShortLabel(next3)}`;
+    }
+
+    // Renderizar abas (A, B, C, D, Ciclo)
+    function renderTabs() {
+      const tabsContainer = document.getElementById('day-tabs');
+      tabsContainer.innerHTML = '';
+
+      const todayCode = CYCLE_SEQUENCE[cycleIndex];
+
+      workouts.forEach(w => {
+        const isActive = currentTab === w.id;
+        const isToday = todayCode === w.id;
+        const completedCount = w.exercises.filter(e => e.completed).length;
+        const totalCount = w.exercises.length;
+        const allDone = totalCount > 0 && completedCount === totalCount;
+
+        const btn = document.createElement('button');
+        btn.className = `relative flex flex-col items-center justify-center py-2 px-1 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
+          isActive
+            ? 'bg-emerald-500 text-zinc-950 border-emerald-400 shadow-lg shadow-emerald-500/20'
+            : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-zinc-200 hover:bg-zinc-800/80'
+        }`;
+
+        btn.innerHTML = `
+          ${isToday && !isActive ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 absolute top-1.5 right-1.5"></span>' : ''}
+          <span class="tracking-wide">${w.shortName}</span>
+          <span class="text-[10px] font-medium mt-0.5 ${isActive ? 'text-zinc-900' : allDone ? 'text-emerald-400' : 'text-zinc-500'}">
+            ${completedCount}/${totalCount}
+          </span>
+        `;
+
+        btn.addEventListener('click', () => {
+          currentTab = w.id;
+          renderAll();
+        });
+
+        tabsContainer.appendChild(btn);
+      });
+
+      // 5ª Aba: Ciclo / Rotação
+      const isCycleActive = currentTab === 'CYCLE';
+      const isRestToday = todayCode === 'REST';
+      const cycleBtn = document.createElement('button');
+      cycleBtn.className = `relative flex flex-col items-center justify-center py-2 px-1 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
+        isCycleActive
+          ? 'bg-emerald-500 text-zinc-950 border-emerald-400 shadow-lg shadow-emerald-500/20'
+          : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-zinc-200 hover:bg-zinc-800/80'
+      }`;
+      cycleBtn.innerHTML = `
+        ${isRestToday && !isCycleActive ? '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 absolute top-1.5 right-1.5"></span>' : ''}
+        <span class="tracking-wide">CICLO</span>
+        <span class="text-[10px] font-medium mt-0.5 ${isCycleActive ? 'text-zinc-900' : 'text-emerald-400'}">3x1</span>
+      `;
+      cycleBtn.addEventListener('click', () => {
+        currentTab = 'CYCLE';
+        renderAll();
+      });
+      tabsContainer.appendChild(cycleBtn);
+    }
+
+    // Renderizar visualização da rotação completa (4 sequências)
+    function renderCycleView() {
+      const grid = document.getElementById('cycle-grid');
+      grid.innerHTML = '';
+
+      SEQUENCE_LABELS.forEach(seq => {
+        const isCurrentSeq = cycleIndex >= seq.start && cycleIndex < seq.start + 4;
+        const block = document.createElement('div');
+        block.className = `rounded-2xl border p-3.5 transition-all ${
+          isCurrentSeq
+            ? 'bg-zinc-950/90 border-emerald-500/40'
+            : 'bg-zinc-950/40 border-zinc-800/80'
+        }`;
+
+        let cardsHtml = '';
+        for (let offset = 0; offset < 4; offset++) {
+          const idx = seq.start + offset;
+          const code = CYCLE_SEQUENCE[idx];
+          const isCurrent = idx === cycleIndex;
+          const isRest = code === 'REST';
+
+          cardsHtml += `
+            <button
+              data-jump-index="${idx}"
+              class="flex flex-col items-center justify-center py-2.5 px-2 rounded-xl border text-center transition-all cursor-pointer ${
+                isCurrent
+                  ? isRest
+                    ? 'bg-amber-500/20 border-amber-400 text-amber-300 shadow-md shadow-amber-500/10'
+                    : 'bg-emerald-500 text-zinc-950 border-emerald-400 shadow-md shadow-emerald-500/20'
+                  : isRest
+                    ? 'bg-zinc-900/70 border-zinc-800 text-zinc-400 hover:border-zinc-700'
+                    : 'bg-zinc-900 border-zinc-800 text-zinc-200 hover:border-emerald-500/40'
+              }"
+              title="Definir como o dia atual do ciclo"
+            >
+              <span class="text-xs sm:text-sm font-extrabold">${isRest ? 'DESC' : code}</span>
+              <span class="text-[10px] mt-0.5 ${isCurrent ? (isRest ? 'text-amber-300 font-semibold' : 'text-zinc-900 font-semibold') : 'text-zinc-500'}">
+                ${isCurrent ? 'Hoje' : isRest ? 'Off' : 'Treino'}
+              </span>
+            </button>
+          `;
+        }
+
+        block.innerHTML = `
+          <div class="flex items-center justify-between mb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold ${isCurrentSeq ? 'text-emerald-400' : 'text-zinc-300'}">${seq.title}</span>
+              <span class="text-[11px] font-mono text-zinc-500">${seq.code}</span>
+            </div>
+            ${isCurrentSeq ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Em andamento</span>' : ''}
+          </div>
+          <div class="grid grid-cols-4 gap-2">
+            ${cardsHtml}
+          </div>
+        `;
+
+        grid.appendChild(block);
+      });
+    }
+
+    // Renderizar resumo do treino selecionado
+    function renderDaySummary() {
+      const w = getWorkoutById(currentTab);
+      const total = w.exercises.length;
+      const completed = w.exercises.filter(e => e.completed).length;
+      const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+      document.getElementById('day-badge').textContent = w.fullName;
+      document.getElementById('day-title').textContent = w.title;
+      document.getElementById('day-time').textContent = w.estimatedTime;
+      document.getElementById('day-count-label').textContent = `${total} ${total === 1 ? 'exercício' : 'exercícios'}`;
+
+      document.getElementById('progress-text').textContent = `${completed}/${total} exercícios concluídos`;
+      document.getElementById('progress-percent').textContent = `${percent}%`;
+      document.getElementById('progress-bar').style.width = `${percent}%`;
+    }
+
+    // Renderizar cards dos exercícios
+    function renderExercises() {
+      const list = document.getElementById('exercise-list');
+      const w = getWorkoutById(currentTab);
+      list.innerHTML = '';
+
+      if (w.exercises.length === 0) {
+        list.innerHTML = `
+          <div class="bg-zinc-900/60 border border-dashed border-zinc-800 rounded-2xl p-8 text-center">
+            <p class="text-zinc-400 text-sm">Nenhum exercício neste treino ainda.</p>
+            <p class="text-zinc-500 text-xs mt-1">Clique em "+ Novo Exercício" para adicionar.</p>
+          </div>
+        `;
+        return;
+      }
+
+      w.exercises.forEach(ex => {
+        const card = document.createElement('article');
+        card.className = `group relative rounded-2xl border p-4 transition-all duration-200 ${
+          ex.completed
+            ? 'bg-zinc-900/40 border-emerald-500/30 opacity-80'
+            : 'bg-zinc-900 border-zinc-800 hover:border-zinc-700'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-start gap-3">
+            <button
+              data-action="toggle"
+              data-id="${ex.id}"
+              class="mt-0.5 w-7 h-7 rounded-xl border-2 flex items-center justify-center shrink-0 transition-all cursor-pointer ${
+                ex.completed
+                  ? 'bg-emerald-500 border-emerald-500 text-zinc-950 shadow-md shadow-emerald-500/20'
+                  : 'bg-zinc-950 border-zinc-700 hover:border-emerald-400 text-transparent'
+              }"
+              title="${ex.completed ? 'Marcar como pendente' : 'Marcar como concluído'}"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </button>
+
+            <div class="flex-1 min-w-0">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-3 min-w-0">
+                  <button
+                    data-action="preview"
+                    data-id="${ex.id}"
+                    class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-sky-400/60 p-1.5 shrink-0 transition-all cursor-pointer active:scale-95"
+                    title="Ver ilustração ampliada"
+                  >
+                    ${getExerciseIconSVG(ex)}
+                  </button>
+                  <div class="min-w-0">
+                    <h3 class="text-sm sm:text-base font-bold leading-snug transition-colors ${
+                      ex.completed ? 'line-through text-zinc-500' : 'text-white'
+                    }">${ex.name}</h3>
+                    <span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-zinc-800 text-[11px] font-medium text-emerald-400 border border-zinc-700/60">
+                      ${ex.muscle || 'Geral'}
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  data-action="delete"
+                  data-id="${ex.id}"
+                  class="w-8 h-8 rounded-lg text-zinc-500 hover:text-red-400 hover:bg-red-500/10 flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+                  title="Remover exercício"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 sm:gap-3 mt-3 pt-3 border-t border-zinc-800/80">
+                <div class="px-2.5 py-1.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-semibold text-zinc-200">
+                  ${ex.sets}x${ex.reps}
+                </div>
+
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-zinc-950 border border-zinc-800 focus-within:border-emerald-500 transition-colors">
+                  <span class="text-[11px] font-medium text-zinc-400">Carga:</span>
+                  <input
+                    type="text"
+                    inputmode="decimal"
+                    data-action="weight"
+                    data-id="${ex.id}"
+                    value="${ex.weight || ''}"
+                    placeholder="0"
+                    class="w-12 bg-transparent text-xs font-bold text-white text-center focus:outline-none"
+                  />
+                  <span class="text-[11px] font-semibold text-emerald-400">kg</span>
+                </label>
+
+                <button
+                  data-action="rest"
+                  data-seconds="${ex.rest}"
+                  data-name="${ex.name}"
+                  class="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 text-emerald-400 border border-emerald-500/30 text-xs font-semibold transition-all cursor-pointer"
+                  title="Iniciar cronômetro de ${ex.rest}s"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+                  </svg>
+                  <span>${ex.rest}s</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        list.appendChild(card);
+      });
+    }
+
+    function renderAll() {
+      renderCycleBanner();
+      renderTabs();
+
+      const workoutView = document.getElementById('workout-view');
+      const cycleView = document.getElementById('cycle-view');
+
+      if (currentTab === 'CYCLE') {
+        workoutView.classList.add('hidden');
+        cycleView.classList.remove('hidden');
+        renderCycleView();
+      } else {
+        cycleView.classList.add('hidden');
+        workoutView.classList.remove('hidden');
+        renderDaySummary();
+        renderExercises();
+      }
+    }
+
+    // Avançar o ciclo 3x1
+    document.getElementById('btn-advance-cycle').addEventListener('click', () => {
+      const finishedCode = CYCLE_SEQUENCE[cycleIndex];
+
+      // Se o dia concluído for um treino, desmarca para a próxima vez que ele voltar na rotação
+      if (finishedCode !== 'REST') {
+        const finishedWorkout = getWorkoutById(finishedCode);
+        finishedWorkout.exercises.forEach(ex => ex.completed = false);
+      }
+
+      cycleIndex = (cycleIndex + 1) % CYCLE_SEQUENCE.length;
+      const nextCode = CYCLE_SEQUENCE[cycleIndex];
+
+      if (nextCode === 'REST') {
+        currentTab = 'CYCLE';
+        showToast('Ciclo avançado! Hoje é dia de descanso.');
+      } else {
+        currentTab = nextCode;
+        showToast(`Ciclo avançado! Próximo: Treino ${nextCode}.`);
+      }
+
+      saveData();
+      renderAll();
+    });
+
+    // Clicar em qualquer dia na tela de Ciclo para definir manualmente
+    document.getElementById('cycle-grid').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-jump-index]');
+      if (!btn) return;
+      cycleIndex = parseInt(btn.dataset.jumpIndex, 10);
+      const code = CYCLE_SEQUENCE[cycleIndex];
+      saveData();
+      renderAll();
+      const jumpMessage = code === 'REST'
+        ? "Definido para Dia de Descanso."
+        : `Ciclo ajustado para Treino ${code}.`;
+      showToast(jumpMessage);
+    });
+
+    // Reiniciar ciclo no Treino A
+    document.getElementById('btn-reset-cycle').addEventListener('click', () => {
+      cycleIndex = 0;
+      saveData();
+      renderAll();
+      showToast('Ciclo reiniciado no Treino A (Seq. 1: ABC).');
+    });
+
+    // Eventos na lista de exercícios
+    document.getElementById('exercise-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+
+      const action = btn.dataset.action;
+      const w = getWorkoutById(currentTab);
+
+      if (action === 'toggle') {
+        const ex = w.exercises.find(item => item.id === btn.dataset.id);
+        if (ex) {
+          ex.completed = !ex.completed;
+          saveData();
+          renderAll();
+        }
+      } else if (action === 'delete') {
+        const id = btn.dataset.id;
+        w.exercises = w.exercises.filter(item => item.id !== id);
+        saveData();
+        renderAll();
+        showToast('Exercício removido.');
+      } else if (action === 'rest') {
+        const secs = parseInt(btn.dataset.seconds, 10) || 60;
+        const name = btn.dataset.name || 'Descanso';
+        startTimerWithSeconds(secs, name);
+      } else if (action === 'preview') {
+        const ex = w.exercises.find(item => item.id === btn.dataset.id);
+        if (ex) openPreviewModal(ex);
+      }
+    });
+
+    // Modal de Preview Ampliado do Exercício
+    const modalPreview = document.getElementById('modal-preview');
+    function openPreviewModal(ex) {
+      document.getElementById('preview-muscle').textContent = ex.muscle || 'Geral';
+      document.getElementById('preview-title').textContent = ex.name;
+      document.getElementById('preview-meta').textContent = `${ex.sets}x${ex.reps} • Descanso ${ex.rest}s`;
+      document.getElementById('preview-icon-box').innerHTML = getExerciseIconSVG(ex);
+      modalPreview.classList.remove('hidden');
+      modalPreview.classList.add('flex');
+    }
+    function closePreviewModal() {
+      modalPreview.classList.add('hidden');
+      modalPreview.classList.remove('flex');
+    }
+    document.getElementById('btn-close-preview').addEventListener('click', closePreviewModal);
+    modalPreview.addEventListener('click', (e) => {
+      if (e.target === modalPreview) closePreviewModal();
+    });
+
+    // Atualização automática de carga
+    document.getElementById('exercise-list').addEventListener('input', (e) => {
+      if (e.target.dataset.action === 'weight') {
+        const w = getWorkoutById(currentTab);
+        const ex = w.exercises.find(item => item.id === e.target.dataset.id);
+        if (ex) {
+          ex.weight = e.target.value;
+          saveData();
+        }
+      }
+    });
+
+    // Resetar exercícios do treino atual
+    document.getElementById('btn-reset-day').addEventListener('click', () => {
+      const w = getWorkoutById(currentTab);
+      w.exercises.forEach(ex => ex.completed = false);
+      saveData();
+      renderAll();
+      showToast(`${w.fullName} resetado!`);
+    });
+
+    // Modal: Adicionar Exercício
+    const modalAdd = document.getElementById('modal-add');
+    const formAdd = document.getElementById('form-add-exercise');
+    const targetSelect = document.getElementById('input-workout-target');
+
+    function openModal() {
+      if (currentTab !== 'CYCLE') {
+        targetSelect.value = currentTab;
+      } else {
+        const todayCode = CYCLE_SEQUENCE[cycleIndex];
+        targetSelect.value = todayCode === 'REST' ? 'A' : todayCode;
+      }
+      modalAdd.classList.remove('hidden');
+      modalAdd.classList.add('flex');
+      document.getElementById('input-name').focus();
+    }
+
+    function closeModal() {
+      modalAdd.classList.add('hidden');
+      modalAdd.classList.remove('flex');
+      formAdd.reset();
+      document.getElementById('input-sets').value = 4;
+      document.getElementById('input-reps').value = '10-12';
+      document.getElementById('input-rest').value = 60;
+    }
+
+    document.getElementById('btn-open-modal').addEventListener('click', openModal);
+    document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+    document.getElementById('btn-cancel-modal').addEventListener('click', closeModal);
+
+    modalAdd.addEventListener('click', (e) => {
+      if (e.target === modalAdd) closeModal();
+    });
+
+    formAdd.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const targetId = targetSelect.value;
+      const name = document.getElementById('input-name').value.trim();
+      const muscle = document.getElementById('input-muscle').value.trim() || 'Geral';
+      const sets = document.getElementById('input-sets').value.trim() || '3';
+      const reps = document.getElementById('input-reps').value.trim() || '10-12';
+      const rest = parseInt(document.getElementById('input-rest').value, 10) || 60;
+
+      if (!name) return;
+
+      const w = getWorkoutById(targetId);
+      w.exercises.push({
+        id: `${w.id}-${Date.now()}`,
+        name,
+        muscle,
+        sets,
+        reps,
+        rest,
+        weight: '',
+        completed: false
+      });
+
+      currentTab = w.id;
+      saveData();
+      renderAll();
+      closeModal();
+      showToast(`Adicionado ao ${w.fullName}!`);
+    });
+
+    // Cronômetro de Descanso
+    const timerDisplay = document.getElementById('timer-display');
+    const timerLabel = document.getElementById('timer-label');
+    const timerWidget = document.getElementById('timer-widget');
+    const iconPlay = document.getElementById('timer-icon-play');
+    const iconPause = document.getElementById('timer-icon-pause');
+
+    function formatTime(secs) {
+      const m = Math.floor(secs / 60).toString().padStart(2, '0');
+      const s = (secs % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateTimerUI() {
+      timerDisplay.textContent = formatTime(timerSeconds);
+      if (isTimerRunning) {
+        iconPlay.classList.add('hidden');
+        iconPause.classList.remove('hidden');
+      } else {
+        iconPlay.classList.remove('hidden');
+        iconPause.classList.add('hidden');
+      }
+    }
+
+    function playFinishSound() {
+      try {
+        if (typeof Tone !== 'undefined') {
+          const synth = new Tone.Synth({
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.02, decay: 0.2, sustain: 0.1, release: 0.4 }
+          }).toDestination();
+          synth.triggerAttackRelease('C5', '0.18', Tone.now());
+          synth.triggerAttackRelease('E5', '0.25', Tone.now() + 0.2);
+          synth.triggerAttackRelease('G5', '0.4', Tone.now() + 0.4);
+        }
+      } catch (e) {
+        console.warn('Áudio não pôde ser reproduzido:', e);
+      }
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      isTimerRunning = false;
+      updateTimerUI();
+    }
+
+    function startTimer() {
+      timerWidget.classList.remove('timer-alert');
+      if (timerSeconds <= 0) {
+        timerSeconds = timerInitialSeconds;
+      }
+      isTimerRunning = true;
+      updateTimerUI();
+
+      if (typeof Tone !== 'undefined' && Tone.context.state !== 'running') {
+        Tone.start().catch(() => {});
+      }
+
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        timerSeconds--;
+        if (timerSeconds <= 0) {
+          timerSeconds = 0;
+          stopTimer();
+          timerLabel.textContent = 'Tempo Esgotado!';
+          timerWidget.classList.add('timer-alert');
+          playFinishSound();
+          showToast('Descanso finalizado! Hora da próxima série.');
+        } else {
+          updateTimerUI();
+        }
+      }, 1000);
+    }
+
+    function startTimerWithSeconds(secs, labelText = 'Descanso') {
+      timerWidget.classList.remove('timer-alert');
+      timerInitialSeconds = secs;
+      timerSeconds = secs;
+      timerLabel.textContent = labelText.length > 22 ? labelText.slice(0, 22) + '…' : labelText;
+      highlightPreset(secs);
+      startTimer();
+    }
+
+    function highlightPreset(secs) {
+      document.querySelectorAll('.timer-preset').forEach(btn => {
+        const s = parseInt(btn.dataset.seconds, 10);
+        if (s === secs) {
+          btn.className = 'timer-preset py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-xs font-semibold text-emerald-400 border border-emerald-500/40 transition-all cursor-pointer';
+        } else {
+          btn.className = 'timer-preset py-1.5 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-xs font-semibold text-zinc-300 border border-zinc-700/60 transition-all cursor-pointer';
+        }
+      });
+    }
+
+    document.getElementById('timer-toggle').addEventListener('click', () => {
+      if (isTimerRunning) {
+        stopTimer();
+      } else {
+        startTimer();
+      }
+    });
+
+    document.getElementById('timer-reset').addEventListener('click', () => {
+      stopTimer();
+      timerWidget.classList.remove('timer-alert');
+      timerSeconds = timerInitialSeconds;
+      timerLabel.textContent = 'Descanso';
+      updateTimerUI();
+    });
+
+    document.querySelectorAll('.timer-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const secs = parseInt(btn.dataset.seconds, 10);
+        startTimerWithSeconds(secs, 'Descanso');
+      });
+    });
+
+    // Inicialização
+    loadData();
+    renderAll();
+    updateTimerUI();
+  </script>
+</body>
+</html>

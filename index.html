@@ -2,8 +2,14 @@
 <html lang="pt-BR" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Will Treino - Ciclo ABCD (3x1)</title>
+  <!-- Configurações para abrir como App no iPhone (iOS) -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Will Treino" />
+  <meta name="theme-color" content="#09090b" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="" />
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter -->
@@ -1258,6 +1264,66 @@
     });
 
     // Inicialização
+    function setupAppIcon() {
+      try {
+        const size = 180;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        // Fundo escuro com gradiente sutil
+        const bg = ctx.createLinearGradient(0, 0, size, size);
+        bg.addColorStop(0, '#18181b');
+        bg.addColorStop(1, '#09090b');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, size, size);
+
+        // Quadrado verde neon arredondado no centro
+        const pad = 26;
+        const rectSize = size - pad * 2;
+        const radius = 34;
+        const grad = ctx.createLinearGradient(pad, pad, size - pad, size - pad);
+        grad.addColorStop(0, '#34d399');
+        grad.addColorStop(1, '#059669');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(pad + radius, pad);
+        ctx.arcTo(pad + rectSize, pad, pad + rectSize, pad + rectSize, radius);
+        ctx.arcTo(pad + rectSize, pad + rectSize, pad, pad + rectSize, radius);
+        ctx.arcTo(pad, pad + rectSize, pad, pad, radius);
+        ctx.arcTo(pad, pad, pad + rectSize, pad, radius);
+        ctx.closePath();
+        ctx.fill();
+
+        // Haltere estilizado escuro (mesmo estilo do logo do cabeçalho)
+        ctx.strokeStyle = '#09090b';
+        ctx.lineWidth = 12;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        ctx.beginPath();
+        ctx.moveTo(64, 64);
+        ctx.lineTo(116, 116);
+        ctx.moveTo(52, 76);
+        ctx.lineTo(76, 52);
+        ctx.moveTo(104, 128);
+        ctx.lineTo(128, 104);
+        ctx.moveTo(46, 62);
+        ctx.lineTo(62, 46);
+        ctx.moveTo(118, 134);
+        ctx.lineTo(134, 118);
+        ctx.stroke();
+
+        const pngUrl = canvas.toDataURL('image/png');
+        const link = document.getElementById('apple-touch-icon');
+        if (link) link.href = pngUrl;
+      } catch (e) {
+        console.warn('Não foi possível gerar o ícone personalizado:', e);
+      }
+    }
+
+    setupAppIcon();
     loadData();
     renderAll();
     updateTimerUI();

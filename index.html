@@ -6,7 +6,7 @@
   <title>Will Treino - Ciclo ABCD (3x1)</title>
   <!-- Configurações para abrir como App no iPhone (iOS) -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="Will Treino" />
   <meta name="theme-color" content="#09090b" />
   <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="" />
@@ -79,7 +79,7 @@
 <body class="bg-zinc-950 text-zinc-100 font-sans antialiased min-h-screen pb-36 selection:bg-emerald-500 selection:text-zinc-950">
 
   <!-- Cabeçalho Principal -->
-  <header class="sticky top-0 z-30 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800/80">
+  <header class="sticky top-0 z-30 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800/80" style="padding-top: env(safe-area-inset-top);">
     <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
@@ -221,7 +221,7 @@
   </main>
 
   <!-- Cronômetro Flutuante de Descanso -->
-  <div id="timer-widget" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-md bg-zinc-900/95 backdrop-blur-lg border border-zinc-700 rounded-2xl p-3 shadow-2xl shadow-black/60 transition-all duration-300">
+  <div id="timer-widget" class="fixed left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-md bg-zinc-900/95 backdrop-blur-lg border border-zinc-700 rounded-2xl p-3 shadow-2xl shadow-black/60 transition-all duration-300" style="bottom: calc(1rem + env(safe-area-inset-bottom));">
     <div class="flex items-center justify-between gap-2">
       <!-- Display do Tempo -->
       <div class="flex items-center gap-2.5">

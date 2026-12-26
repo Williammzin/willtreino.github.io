@@ -123,6 +123,9 @@
       </div>
 
       <div class="flex items-center gap-2">
+        <button id="btn-switch-profile" title="Trocar de perfil" class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-zinc-200 border border-zinc-700 transition-all cursor-pointer" style="-webkit-tap-highlight-color:transparent;touch-action:manipulation">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.7c1.6.8 2.5 2.4 2.5 4.8"/></svg>
+        </button>
         <button id="btn-open-modal" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-zinc-950 font-semibold text-xs sm:text-sm transition-all shadow-lg shadow-emerald-500/20 cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
@@ -1552,13 +1555,21 @@
     paintAvatars();
 
 
-    document.querySelectorAll('.profile-btn').forEach(btn => btn.addEventListener('click', () => {
-      currentProfile = btn.dataset.profile;
-      document.body.classList.toggle('theme-pink', currentProfile === 'julyana');
-      document.getElementById('profile-name').textContent = PROFILES[currentProfile].name;
+    function enterProfile(profile){
+      currentProfile = profile;
+      localStorage.setItem('willtreino_last_profile', profile);
+      document.body.classList.toggle('theme-pink', profile === 'julyana');
+      document.getElementById('profile-name').textContent = PROFILES[profile].name;
       document.getElementById('profile-picker').classList.add('hidden');
       loadData(); renderAll(); renderHistory();
-    }));
+    }
+    document.querySelectorAll('.profile-btn').forEach(btn => btn.addEventListener('click', () => enterProfile(btn.dataset.profile)));
+    document.getElementById('btn-switch-profile').addEventListener('click', () => {
+      paintAvatars();
+      document.getElementById('profile-picker').classList.remove('hidden');
+    });
+    const lastProfile = localStorage.getItem('willtreino_last_profile');
+    if (lastProfile && PROFILES[lastProfile]) enterProfile(lastProfile);
   </script>
 </body>
 </html>

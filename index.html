@@ -76,6 +76,15 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+      body.theme-pink .text-emerald-400{color:#f472b6!important}
+    body.theme-pink .text-emerald-300{color:#f9a8d4!important}
+    body.theme-pink .bg-emerald-500{background-color:#ec4899!important}
+    body.theme-pink .bg-emerald-500\/15{background-color:rgba(236,72,153,.15)!important}
+    body.theme-pink .bg-emerald-500\/10{background-color:rgba(236,72,153,.10)!important}
+    body.theme-pink .border-emerald-500\/30,body.theme-pink .border-emerald-500\/40,body.theme-pink .border-emerald-500\/50{border-color:rgba(236,72,153,.45)!important}
+    body.theme-pink .from-emerald-600{--tw-gradient-from:#db2777!important}
+    body.theme-pink .to-emerald-400{--tw-gradient-to:#f472b6!important}
+    body.theme-pink .focus\:border-emerald-500:focus{border-color:#ec4899!important}
   </style>
 </head>
 <body class="bg-zinc-950 text-zinc-100 font-sans antialiased min-h-screen pb-36 selection:bg-emerald-500 selection:text-zinc-950">
@@ -100,7 +109,7 @@
           <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-none">
             Will <span class="text-emerald-400">Treino</span> <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 align-middle">ABCD</span>
           </h1>
-          <p class="text-[11px] text-zinc-400 mt-0.5">Ciclo 3 dias treino • 1 descanso</p>
+          <p class="text-[11px] text-zinc-400 mt-0.5">Ciclo 3 dias treino • 1 descanso</p><p id="profile-name" class="text-[11px] font-bold text-emerald-400 mt-0.5"></p>
         </div>
       </div>
 
@@ -354,6 +363,21 @@
     </div>
   </div>
 
+  <!-- Escolha de perfil (estilo Netflix) -->
+  <div id="profile-picker" class="fixed inset-0 z-[100] bg-zinc-950 flex flex-col items-center justify-center gap-8 p-6">
+    <h2 class="text-white text-2xl sm:text-3xl font-extrabold">Quem vai treinar?</h2>
+    <div class="flex gap-6 sm:gap-10">
+      <button data-profile="william" class="profile-btn group flex flex-col items-center gap-3 cursor-pointer">
+        <span class="w-24 h-24 sm:w-32 sm:h-32 rounded-2xl bg-emerald-500 flex items-center justify-center text-4xl sm:text-5xl font-extrabold text-zinc-950 group-hover:ring-4 ring-white transition-all">W</span>
+        <span class="text-zinc-300 font-semibold group-hover:text-white">William</span>
+      </button>
+      <button data-profile="julyana" class="profile-btn group flex flex-col items-center gap-3 cursor-pointer">
+        <span class="w-24 h-24 sm:w-32 sm:h-32 rounded-2xl bg-pink-500 flex items-center justify-center text-4xl sm:text-5xl font-extrabold text-white group-hover:ring-4 ring-white transition-all">J</span>
+        <span class="text-zinc-300 font-semibold group-hover:text-white">Julyana</span>
+      </button>
+    </div>
+  </div>
+
   <!-- Toast de Notificação -->
   <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300 bg-zinc-900 border border-emerald-500/50 text-emerald-300 px-4 py-2 rounded-xl text-xs sm:text-sm font-medium shadow-xl whitespace-nowrap">
     Notificação
@@ -361,8 +385,10 @@
 
   <script>
     // Chaves do localStorage (v3 para remover automaticamente o Treino B duplicado)
-    const STORAGE_KEY_WORKOUTS = 'will_treino_abcd_workouts_v3';
-    const STORAGE_KEY_CYCLE = 'will_treino_abcd_cycle_idx_v1';
+    let currentProfile = 'william';
+    const PROFILES = { william: { name: 'William', theme: '' }, julyana: { name: 'Julyana', theme: 'theme-pink' } };
+    function STORAGE_KEY_WORKOUTS(){ return currentProfile === 'william' ? 'will_treino_abcd_workouts_v3' : 'julyana_treino_workouts_v1'; }
+    function STORAGE_KEY_CYCLE(){ return currentProfile === 'william' ? 'will_treino_abcd_cycle_idx_v1' : 'julyana_treino_cycle_idx_v1'; }
 
     // Rotação contínua 3x1 (16 posições = 4 sequências completas antes de repetir)
     // Seq 1: A B C Descanso
@@ -449,6 +475,40 @@
       }
     ];
 
+    const DEFAULT_WORKOUTS_JULYANA = [
+      { id:'A', shortName:'A', fullName:'Treino A', title:'Glúteo Isolado', estimatedTime:'45 - 55 min', exercises:[
+        {id:'JA-1',name:'Elevação Pélvica (Hip Thrust)',muscle:'Glúteo Máximo',sets:'4',reps:'10-12',rest:90,weight:'30',completed:false},
+        {id:'JA-2',name:'Coice na Polia (Glúteo no Cabo)',muscle:'Glúteo Máximo',sets:'3',reps:'12-15',rest:60,weight:'15',completed:false},
+        {id:'JA-3',name:'Abdução de Quadril na Máquina',muscle:'Glúteo Médio',sets:'3',reps:'15',rest:60,weight:'35',completed:false},
+        {id:'JA-4',name:'Ponte de Glúteo com Elástico',muscle:'Glúteo / Ativação',sets:'3',reps:'15-20',rest:45,weight:'0',completed:false},
+        {id:'JA-5',name:'Abdução com Elástico em Pé',muscle:'Glúteo Médio/Mínimo',sets:'3',reps:'15 cada lado',rest:45,weight:'0',completed:false}
+      ]},
+      { id:'B', shortName:'B', fullName:'Treino B', title:'Superior — Costas, Ombros e Braços', estimatedTime:'45 - 55 min', exercises:[
+        {id:'JB-1',name:'Puxada Alta Aberta (Pulley)',muscle:'Costas',sets:'4',reps:'10-12',rest:75,weight:'30',completed:false},
+        {id:'JB-2',name:'Remada Baixa no Triângulo',muscle:'Costas',sets:'3',reps:'10-12',rest:75,weight:'25',completed:false},
+        {id:'JB-3',name:'Desenvolvimento com Halteres',muscle:'Ombros',sets:'3',reps:'10-12',rest:60,weight:'8',completed:false},
+        {id:'JB-4',name:'Elevação Lateral com Halteres',muscle:'Ombro Lateral',sets:'3',reps:'12-15',rest:60,weight:'5',completed:false},
+        {id:'JB-5',name:'Rosca Direta com Halteres',muscle:'Bíceps',sets:'3',reps:'12',rest:60,weight:'6',completed:false},
+        {id:'JB-6',name:'Tríceps Pulley com Corda',muscle:'Tríceps',sets:'3',reps:'12-15',rest:60,weight:'15',completed:false}
+      ]},
+      { id:'C', shortName:'C', fullName:'Treino C', title:'Pernas Completo', estimatedTime:'50 - 65 min', exercises:[
+        {id:'JC-1',name:'Agachamento no Smith ou Livre',muscle:'Quadríceps / Glúteo',sets:'4',reps:'10-12',rest:90,weight:'30',completed:false},
+        {id:'JC-2',name:'Leg Press 45°',muscle:'Quadríceps / Glúteo',sets:'4',reps:'12',rest:90,weight:'80',completed:false},
+        {id:'JC-3',name:'Cadeira Extensora',muscle:'Quadríceps',sets:'3',reps:'12-15',rest:60,weight:'30',completed:false},
+        {id:'JC-4',name:'Mesa Flexora',muscle:'Posterior de Coxa',sets:'3',reps:'12',rest:60,weight:'25',completed:false},
+        {id:'JC-5',name:'Stiff com Halteres',muscle:'Posterior / Glúteo',sets:'3',reps:'10-12',rest:75,weight:'20',completed:false},
+        {id:'JC-6',name:'Panturrilha em Pé',muscle:'Panturrilhas',sets:'3',reps:'15-20',rest:45,weight:'30',completed:false}
+      ]},
+      { id:'D', shortName:'D', fullName:'Treino D', title:'Superior + Core', estimatedTime:'40 - 50 min', exercises:[
+        {id:'JD-1',name:'Supino com Halteres',muscle:'Peito',sets:'3',reps:'10-12',rest:75,weight:'10',completed:false},
+        {id:'JD-2',name:'Crucifixo na Máquina (Peck Deck)',muscle:'Peito',sets:'3',reps:'12-15',rest:60,weight:'25',completed:false},
+        {id:'JD-3',name:'Remada Unilateral com Halter',muscle:'Costas',sets:'3',reps:'10-12',rest:60,weight:'12',completed:false},
+        {id:'JD-4',name:'Elevação Frontal com Halteres',muscle:'Ombro Anterior',sets:'3',reps:'12',rest:60,weight:'5',completed:false},
+        {id:'JD-5',name:'Abdominal Supra',muscle:'Abdômen',sets:'3',reps:'15-20',rest:45,weight:'0',completed:false},
+        {id:'JD-6',name:'Prancha Isométrica',muscle:'Core',sets:'3',reps:'40-60s',rest:45,weight:'0',completed:false}
+      ]}
+    ];
+
     // Estado da aplicação
     let workouts = [];
     let currentTab = 'A'; // 'A', 'B', 'C', 'D' ou 'CYCLE'
@@ -462,23 +522,23 @@
 
     function loadData() {
       try {
-        const savedWorkouts = localStorage.getItem(STORAGE_KEY_WORKOUTS);
-        workouts = savedWorkouts ? JSON.parse(savedWorkouts) : JSON.parse(JSON.stringify(DEFAULT_WORKOUTS));
+        const savedWorkouts = localStorage.getItem(STORAGE_KEY_WORKOUTS());
+        workouts = savedWorkouts ? JSON.parse(savedWorkouts) : JSON.parse(JSON.stringify(currentProfile === 'julyana' ? DEFAULT_WORKOUTS_JULYANA : DEFAULT_WORKOUTS));
 
-        const savedCycle = localStorage.getItem(STORAGE_KEY_CYCLE);
+        const savedCycle = localStorage.getItem(STORAGE_KEY_CYCLE());
         if (savedCycle !== null) {
           const parsed = parseInt(savedCycle, 10);
           cycleIndex = isNaN(parsed) ? 0 : (parsed % CYCLE_SEQUENCE.length + CYCLE_SEQUENCE.length) % CYCLE_SEQUENCE.length;
         }
       } catch (e) {
         console.error('Erro ao carregar localStorage:', e);
-        workouts = JSON.parse(JSON.stringify(DEFAULT_WORKOUTS));
+        workouts = JSON.parse(JSON.stringify(currentProfile === 'julyana' ? DEFAULT_WORKOUTS_JULYANA : DEFAULT_WORKOUTS));
         cycleIndex = 0;
       }
 
       // Migração: Treino C voltado ao joelho (aplica uma vez sobre dados salvos)
       try {
-        if (!localStorage.getItem('willtreino_knee_v1')) {
+        if (currentProfile === 'william' && !localStorage.getItem('willtreino_knee_v1')) {
           const defC = DEFAULT_WORKOUTS.find(w => w.id === 'C');
           const idx = workouts.findIndex(w => w.id === 'C');
           if (defC && idx >= 0) workouts[idx] = JSON.parse(JSON.stringify(defC));
@@ -494,8 +554,8 @@
 
     function saveData() {
       try {
-        localStorage.setItem(STORAGE_KEY_WORKOUTS, JSON.stringify(workouts));
-        localStorage.setItem(STORAGE_KEY_CYCLE, String(cycleIndex));
+        localStorage.setItem(STORAGE_KEY_WORKOUTS(), JSON.stringify(workouts));
+        localStorage.setItem(STORAGE_KEY_CYCLE(), String(cycleIndex));
       } catch (e) {
         console.error('Erro ao salvar localStorage:', e);
       }
@@ -856,7 +916,7 @@
       document.getElementById('progress-text').textContent = `${completed}/${total} exercícios concluídos`;
       document.getElementById('progress-percent').textContent = `${percent}%`;
       document.getElementById('progress-bar').style.width = `${percent}%`;
-      document.getElementById('knee-alert').classList.toggle('hidden', currentTab !== 'C');
+      document.getElementById('knee-alert').classList.toggle('hidden', !(currentProfile === 'william' && currentTab === 'C'));
     }
 
     // Renderizar cards dos exercícios
@@ -1354,15 +1414,15 @@
     }
 
     // Histórico de cargas + backup
-    const HISTORY_KEY = 'willtreino_history_v1';
-    function loadHistory(){ try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; } catch(e){ return []; } }
+    function HISTORY_KEY(){ return currentProfile === 'william' ? 'willtreino_history_v1' : 'julyana_history_v1'; }
+    function loadHistory(){ try { return JSON.parse(localStorage.getItem(HISTORY_KEY())) || []; } catch(e){ return []; } }
     function recordHistory(ex){
       const h = loadHistory();
       const today = new Date().toISOString().slice(0,10);
       const last = [...h].reverse().find(x => x.id === ex.id);
       if (last && last.weight === ex.weight) return;
       h.push({ date: today, id: ex.id, name: ex.name, weight: ex.weight });
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(h.slice(-500)));
+      localStorage.setItem(HISTORY_KEY(), JSON.stringify(h.slice(-500)));
       renderHistory();
     }
     function renderHistory(){
@@ -1384,17 +1444,21 @@
         const d = JSON.parse(t);
         if (d.workouts) workouts = d.workouts;
         if (typeof d.cycleIndex === 'number') cycleIndex = d.cycleIndex;
-        if (Array.isArray(d.history)) localStorage.setItem(HISTORY_KEY, JSON.stringify(d.history));
+        if (Array.isArray(d.history)) localStorage.setItem(HISTORY_KEY(), JSON.stringify(d.history));
         saveData(); renderAll(); renderHistory(); showToast('Backup importado!');
       }).catch(() => showToast('Arquivo inválido.'));
     });
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
-    renderHistory();
 
     setupAppIcon();
-    loadData();
-    renderAll();
     updateTimerUI();
+    document.querySelectorAll('.profile-btn').forEach(btn => btn.addEventListener('click', () => {
+      currentProfile = btn.dataset.profile;
+      document.body.classList.toggle('theme-pink', currentProfile === 'julyana');
+      document.getElementById('profile-name').textContent = PROFILES[currentProfile].name;
+      document.getElementById('profile-picker').classList.add('hidden');
+      loadData(); renderAll(); renderHistory();
+    }));
   </script>
 </body>
 </html>

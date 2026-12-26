@@ -1516,20 +1516,28 @@
       ['fantasma','#6366f1','#eef2ff'],['sol','#f97316','#fff7ed'],['lua','#1e3a8a','#dbeafe'],['leao','#d97706','#92400e'],
       ['borboleta','#a855f7','#faf5ff'],['bola','#16a34a','#14532d'],['encanador','#dc2626','#fff'],['princesa','#f472b6','#fff'],['cogumelo','#ef4444','#fff'],['tartaruga','#22c55e','#14532d'],['dino','#84cc16','#365314'],['vilao','#f59e0b','#fff']
     ];
+    const PRO_AVATARS = [
+      ['adventurer','Felix'],['adventurer','Aneka'],['avataaars','Leo'],['avataaars','Mia'],
+      ['bottts','Robo'],['bottts-neutral','Bolt'],['croodles','Nina'],['croodles','Theo'],
+      ['micah','Sam'],['micah','Luna'],['personas','Max'],['personas','Sofia'],
+      ['lorelei','Alice'],['lorelei','Bruno'],['notionists','Kim'],['notionists','Rui'],
+      ['big-smile','Bia'],['big-smile','Caio'],['fun-emoji','Zoe'],['fun-emoji','Igor']
+    ].map(([style,seed]) => ['img', `https://api.dicebear.com/9.x/${style}/svg?seed=${seed}&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf`]);
+    const ALL_AVATARS = [...PRO_AVATARS, ...AVATARS];
     function savedAvatar(profile){ try { return JSON.parse(localStorage.getItem('willtreino_avatar_'+profile)); } catch(e){ return null; } }
     function paintAvatars(){
       ['william','julyana'].forEach(pr => {
         const a = savedAvatar(pr); const el = document.getElementById('avatar-'+pr);
-        if (a && el) { el.innerHTML = avatarSVG(a[0], a[1], a[2]); el.style.padding='0'; }
+        if (a && el) { el.innerHTML = a[0]==='img' ? `<img src="${a[1]}" style="width:100%;height:100%;display:block;object-fit:cover" alt="">` : avatarSVG(a[0], a[1], a[2]); el.style.padding='0'; }
       });
     }
     let editingProfile = null;
     document.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => {
       editingProfile = b.dataset.edit;
       const grid = document.getElementById('avatar-grid');
-      grid.innerHTML = AVATARS.map((a,i) => `<button data-avatar="${i}" class="w-full aspect-square rounded-2xl overflow-hidden ring-zinc-700 hover:ring-4 ring-white transition-all cursor-pointer">${avatarSVG(a[0],a[1],a[2])}</button>`).join('');
+      grid.innerHTML = ALL_AVATARS.map((a,i) => `<button data-avatar="${i}" class="w-full aspect-square rounded-2xl overflow-hidden ring-zinc-700 hover:ring-4 ring-white transition-all cursor-pointer">${a[0]==='img' ? `<img src="${a[1]}" style="width:100%;height:100%;display:block;object-fit:cover" alt="">` : avatarSVG(a[0],a[1],a[2])}</button>`).join('');
       grid.querySelectorAll('[data-avatar]').forEach(btn => btn.addEventListener('click', () => {
-        localStorage.setItem('willtreino_avatar_'+editingProfile, JSON.stringify(AVATARS[+btn.dataset.avatar]));
+        localStorage.setItem('willtreino_avatar_'+editingProfile, JSON.stringify(ALL_AVATARS[+btn.dataset.avatar]));
         paintAvatars();
         document.getElementById('avatar-picker').classList.add('hidden');
         document.getElementById('avatar-picker').classList.remove('flex');

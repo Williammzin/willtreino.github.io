@@ -1479,7 +1479,7 @@
 
     // Avatares cartoon (SVG desenhado, sem emoji)
     function avatarSVG(kind, bg, fg){
-      const face = (extra) => `<svg viewBox="0 0 100 100" class="w-full h-full"><rect width="100" height="100" fill="${bg}"/>${extra}</svg>`;
+      const face = (extra) => `<svg viewBox="0 0 100 100" style="width:100%;height:100%;display:block"><rect width="100" height="100" fill="${bg}"/>${extra}</svg>`;
       const eyes = `<circle cx="38" cy="46" r="4.5" fill="${fg}"/><circle cx="62" cy="46" r="4.5" fill="${fg}"/><path d="M38 64q12 10 24 0" stroke="${fg}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
       const kinds = {
         haltere: face(`<g stroke="${fg}" stroke-width="7" stroke-linecap="round"><path d="M22 50h56M30 32v36M18 40v20M70 32v36M82 40v20"/></g>`),
@@ -1514,7 +1514,7 @@
     function paintAvatars(){
       ['william','julyana'].forEach(pr => {
         const a = savedAvatar(pr); const el = document.getElementById('avatar-'+pr);
-        if (a && el) el.innerHTML = avatarSVG(a[0], a[1], a[2]);
+        if (a && el) { el.innerHTML = avatarSVG(a[0], a[1], a[2]); el.style.padding='0'; }
       });
     }
     let editingProfile = null;

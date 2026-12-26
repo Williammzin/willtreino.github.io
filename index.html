@@ -9,6 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="Will Treino" />
   <meta name="theme-color" content="#09090b" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="" />
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -196,6 +198,20 @@
         </div>
       </section>
     </div>
+
+    <section id="knee-alert" class="hidden bg-amber-500/10 border border-amber-500/40 rounded-2xl p-4 text-sm text-amber-200">
+      <strong>⚠️ Joelho esquerdo:</strong> agachamento, leg press e extensora pressionam a patela. Use amplitude confortável, sem dor e sem sensação de sair do lugar. Se doer ou inchar no dia seguinte, reduza a carga. Extensora: prefira amplitude parcial (últimos graus) e carga leve.
+    </section>
+
+    <section class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+      <h2 class="text-lg font-bold text-white">Progresso &amp; Backup</h2>
+      <p class="text-xs text-zinc-400 mt-1">Toda mudança de carga fica registrada aqui. Exporte o backup para não perder seus dados ao trocar de celular.</p>
+      <div class="flex gap-2 mt-3">
+        <button id="btn-export" class="px-3 py-2 rounded-xl bg-emerald-500 text-zinc-950 text-xs font-bold cursor-pointer">Exportar backup</button>
+        <label class="px-3 py-2 rounded-xl bg-zinc-800 text-zinc-200 text-xs font-bold cursor-pointer border border-zinc-700">Importar backup<input id="input-import" type="file" accept="application/json" class="hidden"></label>
+      </div>
+      <div id="history-list" class="mt-4 space-y-2 text-sm text-zinc-300"></div>
+    </section>
 
     <!-- Visão da Aba "Ciclo / Rotação" -->
     <section id="cycle-view" class="hidden space-y-4">
@@ -828,6 +844,7 @@
       document.getElementById('progress-text').textContent = `${completed}/${total} exercícios concluídos`;
       document.getElementById('progress-percent').textContent = `${percent}%`;
       document.getElementById('progress-bar').style.width = `${percent}%`;
+      document.getElementById('knee-alert').classList.toggle('hidden', currentTab !== 'C');
     }
 
     // Renderizar cards dos exercícios
@@ -1068,6 +1085,7 @@
         if (ex) {
           ex.weight = e.target.value;
           saveData();
+          clearTimeout(window.__histT); window.__histT = setTimeout(() => recordHistory(ex), 1200);
         }
       }
     });
@@ -1322,6 +1340,44 @@
         console.warn('Não foi possível gerar o ícone personalizado:', e);
       }
     }
+
+    // Histórico de cargas + backup
+    const HISTORY_KEY = 'willtreino_history_v1';
+    function loadHistory(){ try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; } catch(e){ return []; } }
+    function recordHistory(ex){
+      const h = loadHistory();
+      const today = new Date().toISOString().slice(0,10);
+      const last = [...h].reverse().find(x => x.id === ex.id);
+      if (last && last.weight === ex.weight) return;
+      h.push({ date: today, id: ex.id, name: ex.name, weight: ex.weight });
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(h.slice(-500)));
+      renderHistory();
+    }
+    function renderHistory(){
+      const el = document.getElementById('history-list');
+      const h = loadHistory().slice(-12).reverse();
+      if (!h.length) { el.innerHTML = '<p class="text-zinc-500 text-xs">Nenhuma mudança de carga registrada ainda. Altere uma carga e ela aparece aqui.</p>'; return; }
+      el.innerHTML = h.map(x => `<div class="flex justify-between gap-3 bg-zinc-950/60 border border-zinc-800 rounded-xl px-3 py-2"><span class="truncate">${x.name}</span><span class="shrink-0 text-emerald-400 font-bold">${x.weight} kg</span><span class="shrink-0 text-zinc-500 text-xs">${x.date.split('-').reverse().join('/')}</span></div>`).join('');
+    }
+    document.getElementById('btn-export').addEventListener('click', () => {
+      const data = { exportedAt: new Date().toISOString(), workouts: workouts, cycleIndex: cycleIndex, history: loadHistory() };
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type:'application/json'}));
+      a.download = 'willtreino-backup.json'; a.click(); URL.revokeObjectURL(a.href);
+      showToast('Backup exportado!');
+    });
+    document.getElementById('input-import').addEventListener('change', (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      f.text().then(t => {
+        const d = JSON.parse(t);
+        if (d.workouts) workouts = d.workouts;
+        if (typeof d.cycleIndex === 'number') cycleIndex = d.cycleIndex;
+        if (Array.isArray(d.history)) localStorage.setItem(HISTORY_KEY, JSON.stringify(d.history));
+        saveData(); renderAll(); renderHistory(); showToast('Backup importado!');
+      }).catch(() => showToast('Arquivo inválido.'));
+    });
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+    renderHistory();
 
     setupAppIcon();
     loadData();

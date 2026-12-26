@@ -1499,6 +1499,12 @@
         lua: face(`<path d="M68 12a38 38 0 1 0 20 62A30 30 0 0 1 68 12Z" fill="${fg}"/><circle cx="40" cy="44" r="4" fill="${bg}"/><path d="M32 60q8 7 17 2" stroke="${bg}" stroke-width="4" fill="none" stroke-linecap="round"/>`),
         leao: face(`<circle cx="50" cy="50" r="38" fill="${fg}"/><circle cx="50" cy="52" r="27" fill="#ffe3b3"/><circle cx="41" cy="48" r="3.5" fill="#5b3a12"/><circle cx="59" cy="48" r="3.5" fill="#5b3a12"/><path d="M44 60q6 5 12 0" stroke="#5b3a12" stroke-width="3.5" fill="none" stroke-linecap="round"/>`),
         borboleta: face(`<ellipse cx="32" cy="38" rx="19" ry="14" fill="${fg}" transform="rotate(-25 32 38)"/><ellipse cx="68" cy="38" rx="19" ry="14" fill="${fg}" transform="rotate(25 68 38)"/><ellipse cx="34" cy="66" rx="15" ry="11" fill="${fg}" opacity=".75" transform="rotate(25 34 66)"/><ellipse cx="66" cy="66" rx="15" ry="11" fill="${fg}" opacity=".75" transform="rotate(-25 66 66)"/><rect x="46" y="28" width="8" height="46" rx="4" fill="${bg}"/>`),
+        cogumelo: face(`<path d="M14 52a36 30 0 0 1 72 0Z" fill="${fg}"/><circle cx="34" cy="38" r="8" fill="#fff"/><circle cx="62" cy="30" r="10" fill="#fff"/><circle cx="72" cy="46" r="6" fill="#fff"/><path d="M32 52h36l-4 30a8 8 0 0 1-8 7h-12a8 8 0 0 1-8-7Z" fill="#ffe8d6"/><circle cx="43" cy="66" r="3.5" fill="#333"/><circle cx="57" cy="66" r="3.5" fill="#333"/>`),
+        tartaruga: face(`<circle cx="50" cy="56" r="32" fill="${fg}"/><circle cx="50" cy="56" r="22" fill="none" stroke="${bg}" stroke-width="5"/><path d="M50 34v44M28 56h44" stroke="${bg}" stroke-width="5"/><circle cx="78" cy="34" r="11" fill="#a7e8a0"/><circle cx="81" cy="32" r="2.5" fill="#14532d"/>`),
+        princesa: face(`<circle cx="50" cy="56" r="27" fill="#ffe3cf"/><path d="M23 56a27 27 0 0 1 54 0l-6-2a21 21 0 0 0-42 0Z" fill="#f7c948"/><path d="M36 24l6-12 8 10 8-10 6 12Z" fill="#fbbf24"/><circle cx="41" cy="54" r="3.5" fill="#333"/><circle cx="59" cy="54" r="3.5" fill="#333"/><path d="M42 68q8 6 16 0" stroke="#e11d63" stroke-width="4" fill="none" stroke-linecap="round"/>`),
+        dino: face(`<path d="M28 88V48a24 24 0 0 1 24-24h8a18 18 0 0 1 18 18v6H62v40Z" fill="${fg}"/><circle cx="58" cy="40" r="4" fill="${bg}"/><ellipse cx="44" cy="70" rx="13" ry="17" fill="#fff7d6"/><path d="M30 30l-8-12 16 4M44 24l-4-14 14 8" fill="${fg}"/>`),
+        encanador: face(`<circle cx="50" cy="58" r="27" fill="#ffcf9f"/><path d="M22 50a28 22 0 0 1 56 0Z" fill="${fg}"/><rect x="16" y="48" width="68" height="8" rx="4" fill="${fg}"/><circle cx="50" cy="34" r="9" fill="#fff"/><circle cx="41" cy="60" r="3.5" fill="#222"/><circle cx="59" cy="60" r="3.5" fill="#222"/><path d="M36 72q14 8 28 0-4 10-14 10t-14-10Z" fill="#5b3a1e"/>`),
+        vilao: face(`<circle cx="50" cy="54" r="29" fill="#ffd9a0"/><path d="M24 42a28 24 0 0 1 52 0l-8-14H32Z" fill="${fg}"/><path d="M32 50l12 5M68 50l-12 5" stroke="#222" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="60" r="3.5" fill="#222"/><circle cx="60" cy="60" r="3.5" fill="#222"/><path d="M38 76q12-7 24 0" stroke="#222" stroke-width="4" fill="none" stroke-linecap="round"/>`),
         bola: face(`<circle cx="50" cy="50" r="36" fill="#fff"/><path d="M50 34l14 10-5 17H41l-5-17Z" fill="${fg}"/><path d="M50 14v20M82 32 64 44M72 78 59 61M28 78l13-17M18 32l18 12" stroke="${fg}" stroke-width="4"/>`)
       };
       return kinds[kind] || kinds.haltere;
@@ -1508,7 +1514,7 @@
       ['panda','#27272a','#18181b'],['robo','#2563eb','#eff6ff'],['heroi','#dc2626','#fef2f2'],['estrela','#eab308','#422006'],
       ['raio','#7c3aed','#f5f3ff'],['flor','#ec4899','#fdf2f8'],['foguete','#0ea5e9','#f0f9ff'],['coroa','#ca8a04','#fefce8'],
       ['fantasma','#6366f1','#eef2ff'],['sol','#f97316','#fff7ed'],['lua','#1e3a8a','#dbeafe'],['leao','#d97706','#92400e'],
-      ['borboleta','#a855f7','#faf5ff'],['bola','#16a34a','#14532d']
+      ['borboleta','#a855f7','#faf5ff'],['bola','#16a34a','#14532d'],['encanador','#dc2626','#fff'],['princesa','#f472b6','#fff'],['cogumelo','#ef4444','#fff'],['tartaruga','#22c55e','#14532d'],['dino','#84cc16','#365314'],['vilao','#f59e0b','#fff']
     ];
     function savedAvatar(profile){ try { return JSON.parse(localStorage.getItem('willtreino_avatar_'+profile)); } catch(e){ return null; } }
     function paintAvatars(){

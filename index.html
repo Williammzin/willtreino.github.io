@@ -222,7 +222,7 @@
     </div>
 
     <section id="knee-alert" class="hidden bg-amber-500/10 border border-amber-500/40 rounded-2xl p-4 text-sm text-amber-200">
-      <strong>⚠️ Joelho esquerdo:</strong> este treino evita agachamento pesado, leg press e extensora. Regra de ouro: dor até 3/10 durante e sem inchaço no dia seguinte. Se a patela der sensação de sair do lugar, pare o exercício.
+      <strong>⚠️ Joelho esquerdo:</strong> leg press, Smith e extensora voltaram a seu pedido — use amplitude confortável, sem travar o joelho no final e sem deixar o joelho cair para dentro. Regra de ouro: dor até 3/10 durante e sem inchaço no dia seguinte. Se a patela der sensação de sair do lugar, pare o exercício.
     </section>
 
     <section class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xl">
@@ -474,15 +474,15 @@
         id: 'C',
         shortName: 'C',
         fullName: 'Treino C',
-        title: 'Pernas — Joelho Seguro',
-        estimatedTime: '45 - 60 min',
+        title: 'Pernas — Quadríceps + Posterior',
+        estimatedTime: '60 - 75 min',
         exercises: [
-          { id: 'C-1', name: 'Elevação Pélvica (Hip Thrust)', muscle: 'Glúteo / Posterior', sets: '4', reps: '10-12', rest: 90, weight: '40', completed: false },
-          { id: 'C-2', name: 'Stiff com Halteres (amplitude confortável)', muscle: 'Posterior / Glúteo', sets: '3', reps: '10-12', rest: 90, weight: '24', completed: false },
-          { id: 'C-3', name: 'Mesa Flexora', muscle: 'Posterior de Coxa', sets: '4', reps: '10-12', rest: 75, weight: '35', completed: false },
-          { id: 'C-4', name: 'Abdução de Quadril na Polia ou Máquina', muscle: 'Glúteo Médio (estabiliza a patela)', sets: '3', reps: '12-15', rest: 60, weight: '20', completed: false },
-          { id: 'C-5', name: 'Extensão Terminal com Elástico (TKE)', muscle: 'Quadríceps / VMO sem compressão', sets: '3', reps: '15', rest: 45, weight: '0', completed: false },
-          { id: 'C-6', name: 'Agachamento Isométrico na Parede (parcial, sem dor)', muscle: 'Quadríceps isométrico', sets: '3', reps: '30-45s', rest: 60, weight: '0', completed: false },
+          { id: 'C-1', name: 'Leg Press 45°', muscle: 'Quadríceps / Glúteo', sets: '4', reps: '10-12', rest: 90, weight: '120', completed: false },
+          { id: 'C-2', name: 'Agachamento no Smith (amplitude confortável)', muscle: 'Quadríceps / Glúteo', sets: '3', reps: '8-10', rest: 90, weight: '60', completed: false },
+          { id: 'C-3', name: 'Cadeira Extensora', muscle: 'Quadríceps', sets: '4', reps: '12-15', rest: 60, weight: '40', completed: false },
+          { id: 'C-4', name: 'Mesa Flexora', muscle: 'Posterior de Coxa', sets: '3', reps: '10-12', rest: 75, weight: '35', completed: false },
+          { id: 'C-5', name: 'Stiff com Halteres (amplitude confortável)', muscle: 'Posterior / Glúteo', sets: '3', reps: '10-12', rest: 90, weight: '24', completed: false },
+          { id: 'C-6', name: 'Abdução de Quadril na Polia ou Máquina', muscle: 'Glúteo Médio (estabiliza a patela)', sets: '3', reps: '12-15', rest: 60, weight: '20', completed: false },
           { id: 'C-7', name: 'Panturrilha em Pé na Máquina', muscle: 'Panturrilhas', sets: '4', reps: '15-20', rest: 45, weight: '50', completed: false }
         ]
       },
@@ -565,12 +565,22 @@
         cycleIndex = 0;
       }
 
-      // Migração: Treino C voltado ao joelho (aplica uma vez sobre dados salvos)
+      // Migração: Treino C com mais quadríceps (aplica uma vez sobre dados salvos,
+      // preservando as cargas já registradas nos exercícios que continuam)
       try {
-        if (currentProfile === 'william' && !localStorage.getItem('willtreino_knee_v1')) {
+        if (currentProfile === 'william' && !localStorage.getItem('willtreino_quad_v1')) {
           const defC = DEFAULT_WORKOUTS.find(w => w.id === 'C');
           const idx = workouts.findIndex(w => w.id === 'C');
-          if (defC && idx >= 0) workouts[idx] = JSON.parse(JSON.stringify(defC));
+          if (defC && idx >= 0) {
+            const oldWeights = {};
+            (workouts[idx].exercises || []).forEach(ex => { oldWeights[ex.name] = ex.weight; });
+            const newC = JSON.parse(JSON.stringify(defC));
+            newC.exercises.forEach(ex => {
+              if (oldWeights[ex.name] !== undefined && oldWeights[ex.name] !== '') ex.weight = oldWeights[ex.name];
+            });
+            workouts[idx] = newC;
+          }
+          localStorage.setItem('willtreino_quad_v1', '1');
           localStorage.setItem('willtreino_knee_v1', '1');
           saveData();
         }

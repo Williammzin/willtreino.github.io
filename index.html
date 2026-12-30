@@ -227,7 +227,7 @@
 
     <section class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xl">
       <h2 class="text-lg font-bold text-white">Progresso &amp; Backup</h2>
-      <p class="text-xs text-zinc-400 mt-1">Toda mudança de carga fica registrada aqui. Exporte o backup para não perder seus dados ao trocar de celular.</p>
+      <p class="text-xs text-zinc-400 mt-1">As cargas salvam automaticamente neste aparelho e continuam aqui ao reabrir o app — não precisa exportar nada. O backup só serve para trocar de celular.</p>
       <div class="flex gap-2 mt-3">
         <button id="btn-export" class="px-3 py-2 rounded-xl bg-emerald-500 text-zinc-950 text-xs font-bold cursor-pointer">Exportar backup</button>
         <label class="px-3 py-2 rounded-xl bg-zinc-800 text-zinc-200 text-xs font-bold cursor-pointer border border-zinc-700">Importar backup<input id="input-import" type="file" accept="application/json" class="hidden"></label>
@@ -1188,18 +1188,27 @@
       if (e.target === modalPreview) closePreviewModal();
     });
 
-    // Atualização automática de carga
-    document.getElementById('exercise-list').addEventListener('input', (e) => {
+    // Atualização automática de carga: salva no aparelho a cada digitação,
+    // sem precisar exportar nada; ao reabrir o app a carga continua lá.
+    function handleWeightInput(e) {
       if (e.target.dataset.action === 'weight') {
         const w = getWorkoutById(currentTab);
         const ex = w.exercises.find(item => item.id === e.target.dataset.id);
         if (ex) {
           ex.weight = e.target.value;
           saveData();
-          clearTimeout(window.__histT); window.__histT = setTimeout(() => recordHistory(ex), 1200);
+          clearTimeout(window.__histT);
+          window.__histT = setTimeout(() => { recordHistory(ex); showToast('💾 Carga salva automaticamente'); }, 900);
         }
       }
-    });
+    }
+    document.getElementById('exercise-list').addEventListener('input', handleWeightInput);
+    document.getElementById('exercise-list').addEventListener('change', handleWeightInput);
+    // Garante a gravação mesmo se fechar o app logo após digitar
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveData(); });
+    window.addEventListener('pagehide', saveData);
+    // Pede ao navegador para não apagar os dados salvos do app
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
     // Resetar exercícios do treino atual
     document.getElementById('btn-reset-day').addEventListener('click', () => {
